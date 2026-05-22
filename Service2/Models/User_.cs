@@ -1,9 +1,10 @@
 ﻿namespace Service.Models
 {
-    public class Money_
+    public class User_
     {
         public string Name { get; set; }
-        public int Year_of_creation { get; set; }
+        public string EMail { get; set; }
+        public List<string> Money_Collection { get; set; }
         public string Country { get; set; }
     }
 

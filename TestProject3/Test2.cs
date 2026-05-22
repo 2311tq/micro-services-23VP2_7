@@ -1,6 +1,9 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using MongoDB.Bson;
+using MongoDB.Driver;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -9,81 +12,87 @@ using System.Threading.Tasks;
 namespace TestProject3
 {
     [TestClass]
-    public class MoneyApiTests2
+    public class UserApiTests
     {
         private HttpClient _httpClient;
+        private List<string> _moneyIds;
+        private Random _rnd;
 
         [TestInitialize]
-
         public void Setup()
         {
             _httpClient = new HttpClient();
             _httpClient.BaseAddress = new Uri("http://localhost:5048");
 
+            _rnd = new Random();
 
+            var client = new MongoClient("mongodb://localhost:27017");
+            var db = client.GetDatabase("Numismatic_Club");
+            var collection = db.GetCollection<BsonDocument>("Money");
+
+            _moneyIds = collection
+                .Find(_ => true)
+                .ToList()
+                .Select(x => x["_id"].ToString())
+                .ToList();
         }
 
-
-        [TestMethod]
-        public async Task Add100Elements1()
+        private List<string> GetRandomMoneyIds()
         {
-            Random rnd = new Random();
-            int successCount = 0;
+            int count = _rnd.Next(1, Math.Min(5, _moneyIds.Count));
 
-            for (int i = 0; i < 100; i++)
+            return _moneyIds
+                .OrderBy(_ => _rnd.Next())
+                .Take(count)
+                .ToList();
+        }
+
+        private async Task<int> RunUsers(int count)
+        {
+            int success = 0;
+
+            for (int i = 0; i < count; i++)
             {
-                var money = new
+                var user = new
                 {
-                    Name = $" {i} ",
-                    Year_of_creation = rnd.Next(1900, 2025),
-                    Country = "Россия"
+                    Name = $"User_{i}",
+                    EMail = $"user{i}_{Guid.NewGuid():N}@mail.com",
+                    Country = "Russia",
+                    Money_Collection = GetRandomMoneyIds()
                 };
 
-                var json = JsonSerializer.Serialize(money);
+                var json = JsonSerializer.Serialize(user);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                var response = await _httpClient.PostAsync("api/money", content);
+                var response = await _httpClient.PostAsync("api/user", content);
 
                 if (response.IsSuccessStatusCode)
-                    successCount++;
+                    success++;
             }
 
-            Assert.AreEqual(100, successCount);
+            return success;
         }
 
         [TestMethod]
-        public async Task Add10000Elements1()
+        public async Task Add100Users()
         {
-            int successCount = 0;
-            Random rnd = new Random();
-
-            for (int i = 0; i < 10000; i++)
-            {
-                var money = new
-                {
-                    Name = $"{i}",
-                    Year_of_creation = rnd.Next(1900, 2025),
-                    Country = "Россия"
-                };
-
-                var json = JsonSerializer.Serialize(money);
-                var content = new StringContent(json, Encoding.UTF8, "application/json");
-
-                var response = await _httpClient.PostAsync("api/money", content);
-
-                if (response.IsSuccessStatusCode)
-                    successCount++;
-            }
-
-            Assert.AreEqual(10000, successCount);
+            var success = await RunUsers(100);
+            Assert.AreEqual(100, success);
         }
 
         [TestMethod]
-        public async Task DeleteAllElements1()
+        public async Task Add1000Users()
+        {
+            var success = await RunUsers(1000);
+            Assert.AreEqual(1000, success);
+        }
+
+        [TestMethod]
+        public async Task DeleteAllUsers()
         {
             while (true)
             {
-                var getResponse = await _httpClient.GetAsync("api/money");
+                var getResponse = await _httpClient.GetAsync("api/user");
                 var content = await getResponse.Content.ReadAsStringAsync();
 
                 using JsonDocument doc = JsonDocument.Parse(content);
@@ -95,23 +104,20 @@ namespace TestProject3
 
                 foreach (var element in doc.RootElement.EnumerateArray())
                 {
-                    if (element.TryGetProperty("Id", out var id))
+                    if (element.TryGetProperty("id", out var id))
                         ids.Add(id.GetString());
                 }
 
                 foreach (var id in ids)
                 {
-                    await _httpClient.DeleteAsync($"api/money/{id}");
+                    await _httpClient.DeleteAsync($"api/user/{id}");
                 }
 
                 await Task.Delay(100);
             }
 
-
-            await Task.Delay(200);
-
-            var finalResponse = await _httpClient.GetAsync("api/money");
-            var finalContent = await finalResponse.Content.ReadAsStringAsync();
+            var final = await _httpClient.GetAsync("api/user");
+            var finalContent = await final.Content.ReadAsStringAsync();
 
             using JsonDocument finalDoc = JsonDocument.Parse(finalContent);
 

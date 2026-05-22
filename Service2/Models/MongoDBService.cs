@@ -4,21 +4,21 @@ namespace Service.Models
 {
     public class MongoDBService
     {
-        private readonly IMongoCollection<Money> _moneyCollection;
+        private readonly IMongoCollection<User> _moneyCollection;
 
         public MongoDBService()
         {
             var mongoClient = new MongoClient("mongodb://localhost:27017");
 
-            var mongoDatabase = mongoClient.GetDatabase("MoneyDB");
+            var mongoDatabase = mongoClient.GetDatabase("Numismatic_Club");
 
-            _moneyCollection = mongoDatabase.GetCollection<Money>("Money");
+            _moneyCollection = mongoDatabase.GetCollection<User>("Users");
         }
 
-        public async Task<List<Money>> GetAsync() =>
+        public async Task<List<User>> GetAsync() =>
             await _moneyCollection.Find(_ => true).ToListAsync();
 
-        public async Task CreateAsync(Money newMoney) =>
+        public async Task CreateAsync(User newMoney) =>
             await _moneyCollection.InsertOneAsync(newMoney);
     }
 }
