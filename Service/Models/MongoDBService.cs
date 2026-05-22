@@ -10,7 +10,7 @@ namespace Service.Models
         {
             var mongoClient = new MongoClient("mongodb://localhost:27017");
 
-            var mongoDatabase = mongoClient.GetDatabase("MoneyDB");
+            var mongoDatabase = mongoClient.GetDatabase("NumismaticClub");
 
             _moneyCollection = mongoDatabase.GetCollection<Money>("Money");
         }
