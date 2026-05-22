@@ -3,10 +3,10 @@ using Service.Models;
 
 namespace WebAPIApp.Models
 {
-    public class MoneyContext : DbContext
+    public class UserContext : DbContext
     {
-        public DbSet<Money> Users { get; set; }
-        public MoneyContext(DbContextOptions<MoneyContext> options)
+        public DbSet<User> Users { get; set; }
+        public UserContext(DbContextOptions<UserContext> options)
             : base(options)
         {
             Database.EnsureCreated();
