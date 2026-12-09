@@ -62,6 +62,8 @@ namespace WebAPIApp.Controllers
             return User.FindFirst(ClaimTypes.Name)?.Value;
         }
 
+
+
         public class MoneyDetailsDto
         {
             public string Id { get; set; }
