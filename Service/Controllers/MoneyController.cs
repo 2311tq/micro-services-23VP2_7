@@ -71,9 +71,6 @@ namespace WebAPIApp.Controllers
             public string OwnerUserName { get; set; }
         }
 
-
-
-
         // GET api/money
         [HttpGet]
         public async Task<ActionResult<Money>> Get()
