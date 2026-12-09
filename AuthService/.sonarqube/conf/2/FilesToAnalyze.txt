@@ -1,0 +1,13 @@
+﻿C:\oop\micro-services-23VP2_7--5\AuthService\Controllers\AuthController.cs
+C:\oop\micro-services-23VP2_7--5\AuthService\Program.cs
+C:\oop\micro-services-23VP2_7--5\AuthService\Services\TokenService.cs
+C:\oop\micro-services-23VP2_7--5\AuthService\obj\Debug\net9.0\AuthService.GlobalUsings.g.cs
+C:\oop\micro-services-23VP2_7--5\AuthService\obj\Debug\net9.0\.NETCoreApp,Version=v9.0.AssemblyAttributes.cs
+C:\oop\micro-services-23VP2_7--5\AuthService\obj\Debug\net9.0\AuthService.AssemblyInfo.cs
+C:\oop\micro-services-23VP2_7--5\AuthService\obj\Debug\net9.0\AuthService.MvcApplicationPartsAssemblyInfo.cs
+C:\oop\micro-services-23VP2_7--5\AuthService\appsettings.Development.json
+C:\oop\micro-services-23VP2_7--5\AuthService\appsettings.json
+C:\oop\micro-services-23VP2_7--5\AuthService\AuthService.http
+C:\oop\micro-services-23VP2_7--5\AuthService\Dockerfile
+C:\oop\micro-services-23VP2_7--5\AuthService\Properties\launchSettings.json
+C:\oop\micro-services-23VP2_7--5\.dockerignore

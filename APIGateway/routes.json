@@ -6,8 +6,8 @@
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         {
-          "Host": "localhost",
-          "Port": 5059
+          "Host": "auth-service",
+          "Port": 8080
         }
       ],
       "SwaggerKey": "auth"
@@ -18,8 +18,8 @@
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         {
-          "Host": "localhost",
-          "Port": 5048
+          "Host": "user-service",
+          "Port": 8080
         }
       ],
       "SwaggerKey": "user"
@@ -30,8 +30,8 @@
       "DownstreamScheme": "http",
       "DownstreamHostAndPorts": [
         {
-          "Host": "localhost",
-          "Port": 5177
+          "Host": "money-service",
+          "Port": 8080
         }
       ],
       "SwaggerKey": "money"
@@ -44,7 +44,7 @@
         {
           "Name": "Auth Service",
           "Version": "v1",
-          "Url": "http://localhost:5059/swagger/v1/swagger.json"
+          "Url": "http://auth-service:8080/swagger/v1/swagger.json"
         }
       ]
     },
@@ -54,7 +54,7 @@
         {
           "Name": "User Service",
           "Version": "v1",
-          "Url": "http://localhost:5048/swagger/v1/swagger.json"
+          "Url": "http://user-service:8080/swagger/v1/swagger.json"
         }
       ]
     },
@@ -64,7 +64,7 @@
         {
           "Name": "Money Service",
           "Version": "v1",
-          "Url": "http://localhost:5177/swagger/v1/swagger.json"
+          "Url": "http://money-service:8080/swagger/v1/swagger.json"
         }
       ]
     }

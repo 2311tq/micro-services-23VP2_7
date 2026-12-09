@@ -26,7 +26,7 @@ namespace TestProject3
 
             _rnd = new Random();
 
-            var client = new MongoClient("mongodb://localhost:27017");
+            var client = new MongoClient("mongodb://mongodb:27017");
             var db = client.GetDatabase("Numismatic_Club");
             var collection = db.GetCollection<BsonDocument>("Money");
 

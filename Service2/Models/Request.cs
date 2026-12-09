@@ -10,6 +10,14 @@
                 public List<string> MoneyIds { get; set; }
             
         }
+    public class AddMoneyRequest
+    {
+        public string MoneyId { get; set; }
     }
+    public class RemoveMoneyRequest
+    {
+        public string MoneyId { get; set; }
+    }
+}
 
 

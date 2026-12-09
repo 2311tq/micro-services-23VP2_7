@@ -10,13 +10,12 @@ namespace Service.Models
         [BsonId]
         [BsonRepresentation(BsonType.ObjectId)]
         [BsonIgnoreIfDefault]
-        [JsonIgnore]
         public string Id { get; set; }
         public string Name { get; set; }
         public int Year_of_creation { get; set; }
         public string Country { get; set; }
 
-        public string OwnerId { get; set; }
+        public string OwnerUserName { get; set; }
 
     }
 }

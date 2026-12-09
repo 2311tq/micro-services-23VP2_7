@@ -29,7 +29,7 @@ namespace WebAPIApp
             //});
 
 
-            app.UseDeveloperExceptionPage();
+           
 
             app.UseRouting();
 

@@ -1,11 +1,12 @@
-using Microsoft.AspNetCore.Mvc;
-using MongoDB.Driver;
-using Service.Models;
-using Prometheus;
-using Microsoft.Extensions.Caching.Distributed;
-using System.Text.Json;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Distributed;
+using MongoDB.Driver;
+using Prometheus;
+using Service.Models;
+using System.Net.Http;
+using System.Security.Claims;
+using System.Text.Json;
 
 
 namespace WebAPIApp.Controllers
@@ -16,6 +17,7 @@ namespace WebAPIApp.Controllers
     {
         private readonly IMongoCollection<Money> _moneyCollection;
         private readonly IDistributedCache _cache;
+        private readonly IHttpClientFactory _httpClientFactory;
         private static readonly Gauge MoneyCount =
     Metrics.CreateGauge(
         "money_collection_size",
@@ -35,18 +37,21 @@ namespace WebAPIApp.Controllers
   Metrics.CreateCounter("api_requests_total", "");
 
 
-        public MoneyController(IDistributedCache cache)
+        public MoneyController(
+            IDistributedCache cache,
+            IHttpClientFactory httpClientFactory)
         {
             _cache = cache;
+            _httpClientFactory = httpClientFactory;
 
-            var client = new MongoClient("mongodb://localhost:27017");
+            var client = new MongoClient("mongodb://mongodb:27017");
             var db = client.GetDatabase("Numismatic_Club");
             _moneyCollection = db.GetCollection<Money>("Money");
 
             MoneyCount.Set(_moneyCollection.CountDocuments(_ => true));
             InitializeMetric();
         }
-        private async void InitializeMetric()
+        private async Task InitializeMetric()
         {
             var count = await _moneyCollection.CountDocumentsAsync(_ => true);
             MoneyCount.Set(count);
@@ -55,6 +60,15 @@ namespace WebAPIApp.Controllers
         private string GetUserId()
         {
             return User.FindFirst(ClaimTypes.Name)?.Value;
+        }
+
+        public class MoneyDetailsDto
+        {
+            public string Id { get; set; }
+            public string Name { get; set; }
+            public int Year_of_creation { get; set; }
+            public string Country { get; set; }
+            public string OwnerUserName { get; set; }
         }
 
 
@@ -94,7 +108,8 @@ namespace WebAPIApp.Controllers
                 m.Id,
                 m.Name,
                 m.Year_of_creation,
-                m.Country
+                m.Country,
+                m.OwnerUserName
             });
             var options = new DistributedCacheEntryOptions
             {
@@ -107,113 +122,167 @@ namespace WebAPIApp.Controllers
             return Ok(result);
         }
 
+
+
         // GET api/money/{id}
         [HttpGet("{id}")]
-        public async Task<ActionResult<Money_>> Get(string id)
+        public async Task<ActionResult<Money>> Get(string id)
         {
             RequestsTotal.Inc();
 
-
+            if (string.IsNullOrWhiteSpace(id) || id.Length != 24)
             {
-                if (id.Length != 24)
-                {
-                    ErrorsTotal.Inc();
-                    return NotFound("id состоит из 24 символов");
-                }
-                string cacheKey = $"money_{id}";
+                ErrorsTotal.Inc();
+                return BadRequest("id состоит из 24 символов");
+            }
 
-                var cached = await _cache.GetStringAsync(cacheKey);
-                if (cached != null)
-                {
-                    var data = JsonSerializer.Deserialize<Money_>(cached);
+            string cacheKey = $"money_{id}";
+
+            var cached = await _cache.GetStringAsync(cacheKey);
+
+            if (cached != null)
+            {
+                var data = JsonSerializer.Deserialize<Money>(cached);
+
+                if (data != null)
                     return Ok(data);
-                }
-                var money = await _moneyCollection.Find(x => x.Id == id).FirstOrDefaultAsync();
+            }
 
-                if (money == null)
+            var money = await _moneyCollection
+                .Find(x => x.Id == id)
+                .FirstOrDefaultAsync();
+
+            if (money == null)
+            {
+                ErrorsTotal.Inc();
+                return NotFound("Монета не найдена");
+            }
+
+            var options = new DistributedCacheEntryOptions
+            {
+                AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5)
+            };
+
+            await _cache.SetStringAsync(
+                cacheKey,
+                JsonSerializer.Serialize(money),
+                options);
+
+            return Ok(money);
+        }
+        [Authorize]
+        // POST api/money
+        [HttpPost]
+        public async Task<ActionResult<Money_>> Post(
+    [FromBody] Money_ moneyWithoutId)
+        {
+            RequestsTotal.Inc();
+
+            try
+            {
+                if (moneyWithoutId == null)
                 {
                     ErrorsTotal.Inc();
-                    return NotFound();
+                    return BadRequest();
                 }
+
+                if (string.IsNullOrWhiteSpace(moneyWithoutId.Name))
+                {
+                    ErrorsTotal.Inc();
+                    return BadRequest();
+                }
+
+                if (moneyWithoutId.Year_of_creation <= 0)
+                {
+                    ErrorsTotal.Inc();
+                    return BadRequest();
+                }
+
+                if (string.IsNullOrWhiteSpace(moneyWithoutId.Country))
+                {
+                    ErrorsTotal.Inc();
+                    return BadRequest();
+                }
+
+                var ownerUserName = User.FindFirstValue(ClaimTypes.Name);
+
+                if (string.IsNullOrWhiteSpace(ownerUserName))
+                {
+                    ErrorsTotal.Inc();
+                    return Unauthorized();
+                }
+
+                var money = new Money
+                {
+                    Name = moneyWithoutId.Name,
+                    Year_of_creation = moneyWithoutId.Year_of_creation,
+                    Country = moneyWithoutId.Country,
+                    OwnerUserName = ownerUserName
+                };
+
+               
+                await _moneyCollection.InsertOneAsync(money);
+
+                
+                var client = _httpClientFactory.CreateClient("UserService");
+
+                var request = new HttpRequestMessage(
+                    HttpMethod.Post,
+                    "api/User/money");
+
+                request.Content = JsonContent.Create(new
+                {
+                    MoneyId = money.Id
+                });
+
+
+                var authorization = Request.Headers.Authorization.ToString();
+
+                if (!string.IsNullOrWhiteSpace(authorization))
+                {
+                    request.Headers.TryAddWithoutValidation(
+                        "Authorization",
+                        authorization);
+                }
+
+                var response = await client.SendAsync(request);
+
+                var responseBody = await response.Content.ReadAsStringAsync();
+
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    ErrorsTotal.Inc();
+
+                
+
+                    return StatusCode(
+                        StatusCodes.Status502BadGateway,
+                        $"UserService вернул {(int)response.StatusCode}: {responseBody}");
+                }
+
+                await _cache.RemoveAsync("money_all");
+
+                MoneyCount.Inc();
+
+               
                 var result = new Money_
                 {
                     Name = money.Name,
                     Year_of_creation = money.Year_of_creation,
                     Country = money.Country
                 };
-                var options = new DistributedCacheEntryOptions
-                {
-                    AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(5)
-                };
-                await _cache.SetStringAsync(cacheKey, JsonSerializer.Serialize(result), options);
-                return Ok(result);
+
+                return CreatedAtAction(
+                    nameof(Get),
+                    new { id = money.Id },
+                    result);
             }
-        }
-
-        [Authorize]
-        // POST api/money
-        [HttpPost]
-        public async Task<ActionResult<Money_>> Post([FromBody] Money_ moneyWithoutId)
-        {
-            RequestsTotal.Inc();
-
-
+            catch (Exception exception)
             {
-                try
-                {
-
-                    if (moneyWithoutId == null)
-                    {
-                        ErrorsTotal.Inc();
-                        return BadRequest();
-                    }
-
-                    if (string.IsNullOrWhiteSpace(moneyWithoutId.Name))
-                    {
-                        ErrorsTotal.Inc();
-                        return BadRequest();
-                    }
-
-                    if (moneyWithoutId.Year_of_creation <= 0)
-                    {
-                        ErrorsTotal.Inc();
-                        return BadRequest();
-                    }
-
-                    if (string.IsNullOrWhiteSpace(moneyWithoutId.Country))
-                    {
-                        ErrorsTotal.Inc();
-                        return BadRequest();
-                    }
-                    var ownerId = User.FindFirstValue(ClaimTypes.Name);
-
-                    var money = new Money
-                    {
-                        Name = moneyWithoutId.Name,
-                        Year_of_creation = moneyWithoutId.Year_of_creation,
-                        Country = moneyWithoutId.Country,
-                        OwnerId = ownerId
-                    };
-
-                    await _moneyCollection.InsertOneAsync(money);
-
-
-
-                    var result = new Money_
-                    {
-                        Name = money.Name,
-                        Year_of_creation = money.Year_of_creation,
-                        Country = money.Country
-                    };
-                    await _cache.RemoveAsync("money_all");
-                    MoneyCount.Inc();
-                    return CreatedAtAction(nameof(Get), new { id = money.Id }, result);
-                }
-                catch
-                {
-
-                    throw;
-                }
+                ErrorsTotal.Inc();
+                Console.Error.WriteLine(exception.ToString());
+                throw;
             }
         }
         [Authorize]
@@ -248,7 +317,7 @@ namespace WebAPIApp.Controllers
                 var userId = User.FindFirst(ClaimTypes.Name)?.Value;
 
                 
-                if (existingMoney.OwnerId != userId)
+                if (existingMoney.OwnerUserName != userId)
                     return BadRequest("У вас отсутсвуют права на изменение данной монеты");
 
                 var updatedMoney = new Money
@@ -257,7 +326,7 @@ namespace WebAPIApp.Controllers
                     Name = moneyWithoutId.Name,
                     Year_of_creation = moneyWithoutId.Year_of_creation,
                     Country = moneyWithoutId.Country,
-                    OwnerId = existingMoney.OwnerId
+                    OwnerUserName = existingMoney.OwnerUserName
                 };
 
                 var result = await _moneyCollection.ReplaceOneAsync(
@@ -303,10 +372,67 @@ namespace WebAPIApp.Controllers
 
             var userId = User.FindFirst(ClaimTypes.Name)?.Value;
 
-            if (existingMoney.OwnerId != userId)
+            if (existingMoney.OwnerUserName != userId)
                 return Forbid();
 
+
+
+            var client = _httpClientFactory.CreateClient("UserService");
+
+            var request = new HttpRequestMessage(
+                HttpMethod.Delete,
+                "api/User/money");
+
+            request.Content = JsonContent.Create(new
+            {
+                MoneyId = id
+            });
+
+          
+            var authorization = Request.Headers.Authorization.ToString();
+
+            if (!string.IsNullOrWhiteSpace(authorization))
+            {
+                request.Headers.TryAddWithoutValidation(
+                    "Authorization",
+                    authorization);
+            }
+
+            var response = await client.SendAsync(request);
+            var responseBody = await response.Content.ReadAsStringAsync();
+
+            Console.WriteLine(
+                $"UserService DELETE status: {(int)response.StatusCode}");
+
+            Console.WriteLine(
+                $"UserService response: {responseBody}");
+
+           
+            if (!response.IsSuccessStatusCode)
+            {
+                ErrorsTotal.Inc();
+
+                return StatusCode(
+                    StatusCodes.Status502BadGateway,
+                    $"Не удалось удалить монету из коллекции пользователя. " +
+                    $"UserService: {(int)response.StatusCode}: {responseBody}");
+            }
+
+
             var result = await _moneyCollection.DeleteOneAsync(x => x.Id == id);
+            if (!response.IsSuccessStatusCode)
+            {
+                ErrorsTotal.Inc();
+
+
+
+                return StatusCode(
+                    StatusCodes.Status502BadGateway,
+                    $"UserService вернул {(int)response.StatusCode}: {responseBody}");
+            }
+
+            await _cache.RemoveAsync("money_all");
+
 
             if (result.DeletedCount == 0)
             {
@@ -365,6 +491,29 @@ namespace WebAPIApp.Controllers
             };
             await _cache.SetStringAsync(cacheKey, JsonSerializer.Serialize(result), options);
             return Ok(result);
+        }
+
+        [Authorize]
+        [HttpGet("get_by_list_of_ids")]
+        public async Task<ActionResult<List<Money>>> GetByIds(
+        [FromQuery] List<string>? ids,
+         CancellationToken cancellationToken)
+        {
+            if (ids == null || ids.Count == 0)
+                return Ok(new List<Money>());
+
+            if (ids.Any(id =>
+                string.IsNullOrWhiteSpace(id) ||
+                !MongoDB.Bson.ObjectId.TryParse(id, out _)))
+            {
+                return BadRequest("Передан некорректный ID монеты.");
+            }
+
+            var money = await _moneyCollection
+                .Find(m => ids.Contains(m.Id))
+                .ToListAsync(cancellationToken);
+
+            return Ok(money);
         }
     }
 }

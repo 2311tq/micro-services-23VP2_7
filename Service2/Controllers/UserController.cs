@@ -8,6 +8,7 @@ using Prometheus;
 using Service.Models;
 using StackExchange.Redis;
 using System.Net.Http;
+using System.Security.Claims;
 using System.Text.Json;
 
 
@@ -54,19 +55,21 @@ namespace WebAPIApp.Controllers
             [BsonElement("Money_Collection")]
             public List<string> Money_Collection { get; set; }
             public string Country { get; set; }
+
+            public string UserName { get; set; }
         }
         public UserController(IDistributedCache cache, IHttpClientFactory httpClientFactory, IProducer<Null, string> producer)
         {
             _producer = producer;
             _cache = cache;
             _httpClientFactory = httpClientFactory;
-            var client = new MongoClient("mongodb://localhost:27017");
+            var client = new MongoClient("mongodb://mongodb:27017");
             var database = client.GetDatabase("Numismatic_Club");
             _userCollection = database.GetCollection<User>("Users");
 
             InitializeMetric();
         }
-        private async void InitializeMetric()
+        private async Task InitializeMetric()
         {
             var count = await _userCollection.CountDocumentsAsync(_ => true);
             userCount.Set(count);
@@ -106,7 +109,8 @@ namespace WebAPIApp.Controllers
                 Name = u.Name,
                 EMail = u.EMail,
                 Money_Collection = u.Money_Collection,
-                Country = u.Country
+                Country = u.Country,
+                UserName = u.OwnerUserName
             }).ToList();
             var options = new DistributedCacheEntryOptions
             {
@@ -150,6 +154,7 @@ namespace WebAPIApp.Controllers
                     Name = user.Name,
                     EMail = user.EMail,
                     Country = user.Country,
+                    Username = user.OwnerUserName,
                     Money_Collection = user.Money_Collection
                 };
                 var options = new DistributedCacheEntryOptions
@@ -195,19 +200,14 @@ namespace WebAPIApp.Controllers
                 return BadRequest("Страна обязательна");
             }
 
-            if (user.Money_Collection == null ||
-     user.Money_Collection.Count == 0)
-            {
-                ErrorsTotal2.Inc();
-                return BadRequest("Список монет пуст");
-            }
+         
 
             var ids = user.Money_Collection
 
                 .Select(x => x.Trim())
                 .ToList();
 
-            if (ids.Count != ids.Distinct().Count())
+            if (ids.Count != ids.Count())
             {
                 ErrorsTotal2.Inc();
                 return BadRequest("ID монет должны быть уникальны");
@@ -229,7 +229,7 @@ namespace WebAPIApp.Controllers
                 EMail = user.EMail,
                 Country = user.Country,
                 Money_Collection = new List<string>(),
-                RegisteredObjects = (int)_userCollection.CountDocuments(_ => true) + 1
+               
             };
 
             await _userCollection.InsertOneAsync(userEntity);
@@ -259,7 +259,7 @@ namespace WebAPIApp.Controllers
         [HttpPut("{id}")]
         public async Task<ActionResult> Put(
     string id,
-    [FromBody] User updatedUser)
+    [FromBody] User_ updatedUser)
         {
             RequestsTotal.Inc();
 
@@ -306,7 +306,7 @@ namespace WebAPIApp.Controllers
                 .Select(x => x.Trim())
                 .ToList();
 
-            if (ids.Count != ids.Distinct().Count())
+            if (ids.Count != ids.Count())
             {
                 ErrorsTotal2.Inc();
                 return BadRequest("ID монет должны быть уникальны");
@@ -334,7 +334,7 @@ namespace WebAPIApp.Controllers
 
             return Accepted(new
             {
-                message = "Update sent for validation",
+                message = "Проверка данных",
                 request.RequestId
             });
         }
@@ -367,6 +367,63 @@ namespace WebAPIApp.Controllers
 
             return Ok();
         }
+
+        [Authorize]
+        [HttpPost("money")]
+        public async Task<IActionResult> AddMoneyToCollection(
+    [FromBody] AddMoneyRequest request)
+        {
+            if (request == null || string.IsNullOrWhiteSpace(request.MoneyId))
+                return BadRequest("MoneyId не указан.");
+
+            var userName = User.FindFirstValue(ClaimTypes.Name);
+
+            if (string.IsNullOrWhiteSpace(userName))
+                return Unauthorized();
+
+            var update = Builders<User>.Update
+                .AddToSet(x => x.Money_Collection, request.MoneyId);
+
+            var result = await _userCollection.UpdateOneAsync(
+                x => x.OwnerUserName == userName,
+                update);
+
+            if (result.MatchedCount == 0)
+                return NotFound("Пользователь не найден.");
+
+            return Ok();
+        }
+
+        [Authorize]
+        [HttpDelete("money")]
+        public async Task<IActionResult> RemoveMoneyFromCollection(
+    [FromBody] RemoveMoneyRequest request)
+        {
+            if (request == null || string.IsNullOrWhiteSpace(request.MoneyId))
+                return BadRequest("MoneyId не указан.");
+
+            var userName = User.FindFirstValue(ClaimTypes.Name);
+
+            if (string.IsNullOrWhiteSpace(userName))
+                return Unauthorized();
+
+            var update = Builders<User>.Update
+                .Pull(x => x.Money_Collection, request.MoneyId);
+
+            var result = await _userCollection.UpdateOneAsync(
+                x => x.OwnerUserName == userName,
+                update);
+
+            if (result.MatchedCount == 0)
+                return NotFound("Пользователь не найден.");
+
+            if (result.ModifiedCount == 0)
+                return NotFound("Монета не найдена в коллекции.");
+
+            return Ok();
+        }
+
+
 
 
 

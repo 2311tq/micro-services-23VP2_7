@@ -8,9 +8,9 @@ namespace Service.Models
 
         public MongoDBService()
         {
-            var mongoClient = new MongoClient("mongodb://localhost:27017");
+            var mongoClient = new MongoClient("mongodb://mongodb:27017");
 
-            var mongoDatabase = mongoClient.GetDatabase("NumismaticClub");
+            var mongoDatabase = mongoClient.GetDatabase("Numismatic_Club");
 
             _moneyCollection = mongoDatabase.GetCollection<Money>("Money");
         }

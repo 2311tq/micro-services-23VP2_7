@@ -1,0 +1,9 @@
+metrics:
+  prometheus:
+    entryPoint: metrics
+ports:
+  metrics:
+    port: 9100
+    expose: 
+        default: true
+    exposedPort: 9100

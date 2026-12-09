@@ -3,9 +3,12 @@ using MongoDB.Driver;
 using Prometheus;
 using Service.Models;
 using BCrypt.Net;
+namespace AuthService.Controllers;
+using AuthService.Services;
 
 [ApiController]
 [Route("api/auth")]
+
 public class AuthController : ControllerBase
 {
 
@@ -26,7 +29,7 @@ public class AuthController : ControllerBase
     {
         _tokenService = tokenService;
 
-        var client = new MongoClient("mongodb://localhost:27017");
+        var client = new MongoClient("mongodb://mongodb:27017");
         var db = client.GetDatabase("Numismatic_Club");
         _userCollection = db.GetCollection<User>("Users");
     }
@@ -67,7 +70,7 @@ public class AuthController : ControllerBase
             EMail = req.EMail,
             Country = req.Country,
             Name = req.Name,
-            OwnerId = req.Username,
+            OwnerUserName = req.Username,
             Money_Collection = new List<string>(),
         };
 

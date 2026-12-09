@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: money-service-weak
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: money-service
+      tier: weak
+  template:
+    metadata:
+      labels:
+        app: money-service
+        tier: weak
+    spec:
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app: money-service
+            tier: weak
+      containers:
+      - name: money-service
+        image: micro-services-23vp2_7--5-money-service
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "20m"
+          limits:
+            memory: "256Mi"
+            cpu: "50m"

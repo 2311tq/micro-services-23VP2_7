@@ -16,11 +16,11 @@ namespace Service.Models
         public List <string> Money_Collection { get; set; }
         public string EMail { get; set; } 
         public string Country { get; set; }
-        public int RegisteredObjects { get; set; } = 0;
+
         public string Username { get; set; }
         public string Password { get; set; }
 
-        public string OwnerId { get; set; }
+        public string OwnerUserName { get; set; }
 
       
 

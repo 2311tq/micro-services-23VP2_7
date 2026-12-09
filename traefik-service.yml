@@ -1,0 +1,13 @@
+apiVersion: traefik.io/v1alpha1
+kind: TraefikService
+metadata:
+  name: money-weighted
+spec:
+  weighted:
+    services:
+      - name: money-service-strong
+        port: 8080
+        weight: 80
+      - name: money-service-weak
+        port: 8080
+        weight: 20

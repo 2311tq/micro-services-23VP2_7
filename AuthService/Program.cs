@@ -1,12 +1,10 @@
+using AuthService.Services;
 using Microsoft.OpenApi.Models;
 using Prometheus;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-
-
-
 builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddSwaggerGen(c =>
@@ -48,8 +46,7 @@ builder.Services.AddSingleton<TokenService>();
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
+
     app.UseSwagger();
     app.UseHttpMetrics();
     app.UseSwaggerUI(c =>
@@ -57,7 +54,7 @@ if (app.Environment.IsDevelopment())
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "AuthAPI V1");
         c.RoutePrefix = "swagger";
     });
-}
+
 
 app.UseRouting();
 
@@ -67,6 +64,3 @@ app.MapControllers();
 
 app.Run();
 
-public partial class Program
-{
-}

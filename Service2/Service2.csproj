@@ -4,10 +4,16 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>4712713b-9fa1-473e-9739-28b90d2e0927</UserSecretsId>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
   </PropertyGroup>
 
   <ItemGroup>
 	  <PackageReference Include="Confluent.Kafka" Version="2.14.0" />
+	  <PackageReference Include="dotnet-framework-sonarscanner" Version="9.2.0" />
+	  <PackageReference Include="GraphQL.DataLoader" Version="8.8.5" />
+	  <PackageReference Include="HotChocolate.AspNetCore" Version="16.6.7" />
+	  <PackageReference Include="HotChocolate.AspNetCore.Authorization" Version="16.6.7" />
 	  <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.13" />
 	  <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.12" />
 	  <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.0.24" />
@@ -17,11 +23,19 @@
 		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 	  </PackageReference>
 	  <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.7" />
+	  <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.22.1" />
     <PackageReference Include="MongoDB.Driver" Version="3.7.1" />
     <PackageReference Include="Ocelot" Version="24.1.0" />
     <PackageReference Include="OpenTelemetry" Version="1.15.0" />
     <PackageReference Include="prometheus-net.AspNetCore" Version="8.2.1" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+	  <Content Update="appsettings.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+
+	  <Content Update="appsettings.Development.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Service\Service.csproj" />
   </ItemGroup>
 
 </Project>

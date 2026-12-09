@@ -1,0 +1,16 @@
+apiVersion: k8s.nginx.org/v1
+kind: VirtualServer
+metadata:
+  name: money-vs
+spec:
+  host: microservices.local
+  upstreams:
+  - name: money-backend
+    service: money-service
+    port: 8080
+    lb-method: ip_hash
+  routes:
+  - path: /
+    action:
+      pass: money-backend
+  

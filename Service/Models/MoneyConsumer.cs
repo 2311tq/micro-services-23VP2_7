@@ -36,13 +36,13 @@ namespace Service.Models
 
         private void Run(CancellationToken stoppingToken)
         {
-            var client = new MongoClient("mongodb://localhost:27017");
+            var client = new MongoClient("mongodb://mongodb:27017");
             var db = client.GetDatabase("Numismatic_Club");
             _moneyCollection = db.GetCollection<Money>("Money");
 
             var config = new ConsumerConfig
             {
-                BootstrapServers = "localhost:9092",
+                BootstrapServers = "kafka:9092",
                 GroupId = "money-service",
                 AutoOffsetReset = AutoOffsetReset.Earliest,
                 EnableAutoCommit = true

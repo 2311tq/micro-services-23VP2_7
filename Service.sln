@@ -11,6 +11,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TestProject1", "TestProject
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Элементы решения", "Элементы решения", "{754FC069-D67B-A9D7-50A1-8D1CA196D8F1}"
+	ProjectSection(SolutionItems) = preProject
+		docker-compose.yml = docker-compose.yml
+		headless-service.yml = headless-service.yml
+		statefulset.yml = statefulset.yml
+		storage-class.yml = storage-class.yml
+		VirtualServer.yml = VirtualServer.yml
+	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Service2", "Service2\Service2.csproj", "{65BE860B-AB89-D924-E03A-2136E5D60EC4}"
 EndProject
@@ -21,6 +28,23 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "APIGateway", "APIGateway\APIGateway.csproj", "{F9CF5107-8EBA-459F-BDA9-1EFB40A081EF}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AuthService", "AuthService\AuthService.csproj", "{263F11BE-2681-44A5-80C0-B6B99CFEFA3A}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Service", "Service", "{36D591C7-65C7-A0D1-1CBC-10CDE441BDC8}"
+	ProjectSection(SolutionItems) = preProject
+		auth-service-ser.yml = auth-service-ser.yml
+		money-service-ser.yml = money-service-ser.yml
+		money-service-ser1.yml = money-service-ser1.yml
+		money-service-ser2.yml = money-service-ser2.yml
+		user-service-ser.yml = user-service-ser.yml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Deployment", "Deployment", "{EF5B08C2-B6D0-4EEE-8535-F5E0B67F2881}"
+	ProjectSection(SolutionItems) = preProject
+		auth-service-dep.yml = auth-service-dep.yml
+		money-service-dep1.yml = money-service-dep1.yml
+		money-service-dep2.yml = money-service-dep2.yml
+		user-service-dep.yml = user-service-dep.yml
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -59,6 +83,10 @@ Global
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{36D591C7-65C7-A0D1-1CBC-10CDE441BDC8} = {754FC069-D67B-A9D7-50A1-8D1CA196D8F1}
+		{EF5B08C2-B6D0-4EEE-8535-F5E0B67F2881} = {754FC069-D67B-A9D7-50A1-8D1CA196D8F1}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {6AA31AE2-9FBB-46E9-83CA-81E40D664400}

@@ -3,11 +3,14 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using MongoDB.Driver;
+using Ocelot.Values;
 using Prometheus;
 using Service.Models;
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
+using WebAPIApp.GraphQL;
 using WebAPIApp.Models;
 var builder = WebApplication.CreateBuilder(args);
 
@@ -75,34 +78,51 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+
+builder.Services.AddHttpClient("MoneyService", client =>
+{
+    client.BaseAddress = new Uri("http://money-service:8080/");
+});
+
 builder.Services.AddStackExchangeRedisCache(options => {
-    options.Configuration = "localhost:6379";
+    options.Configuration = "redis:6379";
     options.InstanceName = "service2";
 });
-builder.Services.AddHttpClient();
 builder.Services.AddSingleton<IProducer<Null, string>>(sp =>
 {
     var config = new ProducerConfig
     {
-        BootstrapServers = "127.0.0.1:9092"
+        BootstrapServers = "kafka:9092"
     };
 
     return new ProducerBuilder<Null, string>(config)
         .Build();
 });
+builder.Services.AddSingleton<IMongoCollection<User>>(sp =>
+{
+    var client = new MongoClient("mongodb://mongodb:27017");
+    var database = client.GetDatabase("Numismatic_Club");
+
+    return database.GetCollection<User>("Users");
+});
 builder.Services.AddHostedService<UserValidationConsumer>();
+builder.Services.AddHttpContextAccessor();
+builder
+    .AddGraphQL()
+    .AddAuthorization()
+    .AddQueryType<Query>()
+     .AddDataLoader<DataLoader>();
 
 
 var app = builder.Build();
-if (app.Environment.IsDevelopment())
-{
+
     app.UseSwagger();
     app.UseSwaggerUI(c =>
     {
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "UserAPI V1");
         c.RoutePrefix = "swagger";
     });
-}
+
 var uptimeTimer = Stopwatch.StartNew();
 
 var uptimeMetric = Metrics.CreateGauge(
@@ -162,6 +182,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapGraphQL("/graphql");
 
 app.Run();
 public partial class Program { }
