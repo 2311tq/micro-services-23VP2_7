@@ -28,7 +28,7 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "Money Service6",
+        Title = "Money Service3",
         Version = "v1"
     });
 
