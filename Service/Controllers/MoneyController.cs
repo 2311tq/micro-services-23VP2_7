@@ -70,6 +70,7 @@ namespace WebAPIApp.Controllers
             public string Country { get; set; }
             public string OwnerUserName { get; set; }
         }
+        
 
         // GET api/money
         [HttpGet]
