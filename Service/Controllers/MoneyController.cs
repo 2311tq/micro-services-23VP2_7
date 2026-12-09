@@ -64,6 +64,7 @@ namespace WebAPIApp.Controllers
 
 
 
+
         public class MoneyDetailsDto
         {
             public string Id { get; set; }
