@@ -12,7 +12,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Sonar + tests: auth
+      - name: Sonar + tests auth
         run: |
           rm -rf ./AuthService/bin ./AuthService/obj
           dotnet sonarscanner begin /k:auth_service \
@@ -22,7 +22,7 @@ jobs:
           dotnet test ./AuthService --no-build
           dotnet sonarscanner end /d:sonar.token=${{ secrets.SONAR_TOKEN_AUTH }}
 
-      - name: Sonar + tests: money
+      - name: Sonar + tests money
         run: |
           rm -rf ./Service/bin ./Service/obj
           dotnet sonarscanner begin /k:money_service \
@@ -32,7 +32,7 @@ jobs:
           dotnet test ./Service --no-build
           dotnet sonarscanner end /d:sonar.token=${{ secrets.SONAR_TOKEN_MONEY }}
 
-      - name: Sonar + tests: user
+      - name: Sonar + tests user
         run: |
           rm -rf ./Service2/bin ./Service2/obj
           dotnet sonarscanner begin /k:user_service \
