@@ -12,48 +12,40 @@ jobs:
       SONAR_TOKEN_AUTH: ${{ secrets.SONAR_TOKEN_AUTH }}
       SONAR_TOKEN_MONEY: ${{ secrets.SONAR_TOKEN_MONEY }}
       SONAR_TOKEN_USER: ${{ secrets.SONAR_TOKEN_USER }}
+      SONAR_HOST_URL: http://127.0.0.1:9001
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Add dotnet to PATH
         run: echo "/home/re165/.dotnet:/home/re165/.dotnet/tools" >> "$GITHUB_PATH"
-      - name: Check SonarQube availability
+
+      - name: Debug secrets
         run: |
-          echo "Checking SonarQube at http://127.0.0.1:9001..."
-          curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:9001/api/system/status || echo "FAILED"
+          echo "AUTH len: ${#SONAR_TOKEN_AUTH}"
+          echo "MONEY len: ${#SONAR_TOKEN_MONEY}"
+          echo "USER len: ${#SONAR_TOKEN_USER}"
+
       - name: auth
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_AUTH }}
         run: |
           rm -rf ./AuthService/bin ./AuthService/obj
-          dotnet sonarscanner begin /k:AuthService \
-            /d:sonar.token="$SONAR_TOKEN" \
-            /d:sonar.host.url="http://127.0.0.1:9001"
+          dotnet sonarscanner begin /k:AuthService /d:sonar.token=$SONAR_TOKEN_AUTH /d:sonar.host.url=$SONAR_HOST_URL
           dotnet build ./AuthService --no-incremental
           dotnet test ./AuthService --no-build
-          dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+          dotnet sonarscanner end /d:sonar.token=$SONAR_TOKEN_AUTH /d:sonar.host.url=$SONAR_HOST_URL
 
-      - name:  money
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_MONEY }}
+      - name: money
         run: |
           rm -rf ./Service/bin ./Service/obj
-          dotnet sonarscanner begin /k:MoneyService \
-            /d:sonar.token="$SONAR_TOKEN" \
-            /d:sonar.host.url="http://127.0.0.1:9001"
+          dotnet sonarscanner begin /k:MoneyService /d:sonar.token=$SONAR_TOKEN_MONEY /d:sonar.host.url=$SONAR_HOST_URL
           dotnet build ./Service --no-incremental
           dotnet test ./Service --no-build
-          dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+          dotnet sonarscanner end /d:sonar.token=$SONAR_TOKEN_MONEY /d:sonar.host.url=$SONAR_HOST_URL
 
-      - name:  user
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_USER }}
+      - name: user
         run: |
           rm -rf ./Service2/bin ./Service2/obj
-          dotnet sonarscanner begin /k:UserService \
-            /d:sonar.token="$SONAR_TOKEN" \
-            /d:sonar.host.url="http://127.0.0.1:9001"
+          dotnet sonarscanner begin /k:UserService /d:sonar.token=$SONAR_TOKEN_USER /d:sonar.host.url=$SONAR_HOST_URL
           dotnet build ./Service2 --no-incremental
           dotnet test ./Service2 --no-build
-          dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+          dotnet sonarscanner end /d:sonar.token=$SONAR_TOKEN_USER /d:sonar.host.url=$SONAR_HOST_URL
