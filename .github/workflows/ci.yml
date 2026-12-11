@@ -20,6 +20,8 @@ jobs:
         run: echo "/home/re165/.dotnet:/home/re165/.dotnet/tools" >> "$GITHUB_PATH"
 
       - name: auth
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_AUTH }}
         run: |
           rm -rf ./AuthService/bin ./AuthService/obj
           dotnet sonarscanner begin /k:AuthService \
@@ -30,6 +32,8 @@ jobs:
           dotnet sonarscanner end /d:sonar.token=${{ secrets.SONAR_TOKEN_AUTH }}
 
       - name:  money
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_MONEY }}
         run: |
           rm -rf ./Service/bin ./Service/obj
           dotnet sonarscanner begin /k:MoneyService \
@@ -40,6 +44,8 @@ jobs:
           dotnet sonarscanner end /d:sonar.token=${{ secrets.SONAR_TOKEN_MONEY }}
 
       - name:  user
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN_USER }}
         run: |
           rm -rf ./Service2/bin ./Service2/obj
           dotnet sonarscanner begin /k:UserService \
