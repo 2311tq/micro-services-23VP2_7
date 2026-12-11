@@ -49,7 +49,7 @@ jobs:
           dotnet sonarscanner begin /k:MoneyService /d:sonar.login=$SONAR_TOKEN_MONEY /d:sonar.host.url=$SONAR_HOST_URL
           dotnet build ./Service --no-incremental
           dotnet test ./Service --no-build
-          dotnet sonarscanner end /d:sonar.login=$SONAR_TOKEN_MONEY /d:sonar.host.url=$SONAR_HOST_URL
+          dotnet sonarscanner end /d:sonar.login=$SONAR_TOKEN_MONEY
 
       - name: user
         run: |
@@ -57,4 +57,4 @@ jobs:
           dotnet sonarscanner begin /k:UserService /d:sonar.login=$SONAR_TOKEN_USER /d:sonar.host.url=$SONAR_HOST_URL
           dotnet build ./Service2 --no-incremental
           dotnet test ./Service2 --no-build
-          dotnet sonarscanner end /d:sonar.login=$SONAR_TOKEN_USER /d:sonar.host.url=$SONAR_HOST_URL
+          dotnet sonarscanner end /d:sonar.login=$SONAR_TOKEN_USER
