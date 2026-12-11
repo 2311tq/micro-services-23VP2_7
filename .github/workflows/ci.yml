@@ -28,11 +28,12 @@ jobs:
 
       - name: auth
         run: |
+          echo "HOST=[$SONAR_HOST_URL], TOKEN_LEN=${#SONAR_TOKEN_AUTH}"
           rm -rf ./AuthService/bin ./AuthService/obj
-          dotnet sonarscanner begin /k:AuthService /d:sonar.token=$SONAR_TOKEN_AUTH /d:sonar.host.url=$SONAR_HOST_URL
+          dotnet sonarscanner begin /k:AuthService /d:sonar.token="$SONAR_TOKEN_AUTH" /d:sonar.host.url="http://127.0.0.1:9001"
           dotnet build ./AuthService --no-incremental
           dotnet test ./AuthService --no-build
-          dotnet sonarscanner end /d:sonar.token=$SONAR_TOKEN_AUTH /d:sonar.host.url=$SONAR_HOST_URL
+          dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN_AUTH"
 
       - name: money
         run: |
