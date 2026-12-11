@@ -25,11 +25,11 @@ jobs:
         run: |
           rm -rf ./AuthService/bin ./AuthService/obj
           dotnet sonarscanner begin /k:AuthService \
-            /d:sonar.token=${{ secrets.SONAR_TOKEN_AUTH }} \
-            /d:sonar.host.url=http://127.0.0.1:9001
+            /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.host.url="http://127.0.0.1:9001"
           dotnet build ./AuthService --no-incremental
           dotnet test ./AuthService --no-build
-          dotnet sonarscanner end /d:sonar.token=${{ secrets.SONAR_TOKEN_AUTH }}
+          dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
 
       - name:  money
         env:
@@ -37,11 +37,11 @@ jobs:
         run: |
           rm -rf ./Service/bin ./Service/obj
           dotnet sonarscanner begin /k:MoneyService \
-            /d:sonar.token=${{ secrets.SONAR_TOKEN_MONEY }} \
-            /d:sonar.host.url=http://127.0.0.1:9001
+            /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.host.url="http://127.0.0.1:9001"
           dotnet build ./Service --no-incremental
           dotnet test ./Service --no-build
-          dotnet sonarscanner end /d:sonar.token=${{ secrets.SONAR_TOKEN_MONEY }}
+          dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
 
       - name:  user
         env:
@@ -49,8 +49,8 @@ jobs:
         run: |
           rm -rf ./Service2/bin ./Service2/obj
           dotnet sonarscanner begin /k:UserService \
-            /d:sonar.token=${{ secrets.SONAR_TOKEN_USER }} \
-            /d:sonar.host.url=http://127.0.0.1:9001
+            /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.host.url="http://127.0.0.1:9001"
           dotnet build ./Service2 --no-incremental
           dotnet test ./Service2 --no-build
-          dotnet sonarscanner end /d:sonar.token=${{ secrets.SONAR_TOKEN_USER }}
+          dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
