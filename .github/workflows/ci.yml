@@ -17,8 +17,8 @@ jobs:
         run: echo "/home/re165/.dotnet:/home/re165/.dotnet/tools" >> "$GITHUB_PATH"
 
       - name: Debug secrets
-         run: |
-          echo "AUTH len: ${#SONAR_TOKEN_AUTH}"
+        run: |
+         echo "AUTH len: ${#SONAR_TOKEN_AUTH}"
          env:
           SONAR_TOKEN_AUTH: ${{ secrets.SONAR_TOKEN_AUTH }}
 
