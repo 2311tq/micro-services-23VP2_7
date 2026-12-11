@@ -9,10 +9,13 @@ jobs:
     runs-on: self-hosted
     env:
       DOTNET_ROOT: /home/re165/.dotnet
-      PATH: /home/re165/.dotnet
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Add dotnet to PATH
+        run: echo "/home/re165/.dotnet" >> "$GITHUB_PATH"
+
       - name: auth
         run: |
           rm -rf ./AuthService/bin ./AuthService/obj
