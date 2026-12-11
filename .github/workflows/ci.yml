@@ -5,7 +5,7 @@ on:
     branches: [ master ]
 
 jobs:
-  sonar-and-deploy:
+  sonar:
     runs-on: self-hosted
     env:
       DOTNET_ROOT: /home/re165/.dotnet
