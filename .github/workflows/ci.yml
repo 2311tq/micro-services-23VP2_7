@@ -19,7 +19,7 @@ jobs:
       - name: auth
         run: |
           rm -rf ./AuthService/bin ./AuthService/obj
-          dotnet sonarscanner begin /k:auth_service \
+          dotnet sonarscanner begin /k:AuthService \
             /d:sonar.token=${{ secrets.SONAR_TOKEN_AUTH }} \
             /d:sonar.host.url=http://127.0.0.1:9001
           dotnet build ./AuthService --no-incremental
@@ -29,7 +29,7 @@ jobs:
       - name:  money
         run: |
           rm -rf ./Service/bin ./Service/obj
-          dotnet sonarscanner begin /k:money_service \
+          dotnet sonarscanner begin /k:MoneyService \
             /d:sonar.token=${{ secrets.SONAR_TOKEN_MONEY }} \
             /d:sonar.host.url=http://127.0.0.1:9001
           dotnet build ./Service --no-incremental
@@ -39,7 +39,7 @@ jobs:
       - name:  user
         run: |
           rm -rf ./Service2/bin ./Service2/obj
-          dotnet sonarscanner begin /k:user_service \
+          dotnet sonarscanner begin /k:UserService \
             /d:sonar.token=${{ secrets.SONAR_TOKEN_USER }} \
             /d:sonar.host.url=http://127.0.0.1:9001
           dotnet build ./Service2 --no-incremental
