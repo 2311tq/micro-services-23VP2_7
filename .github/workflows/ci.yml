@@ -7,16 +7,12 @@ on:
 jobs:
   sonar-and-deploy:
     runs-on: self-hosted
-
+    env:
+      DOTNET_ROOT: /home/re165/.dotnet
+      PATH: /home/re165/.dotnet:${{ env.PATH }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        env:
-          DOTNET_INSTALL_DIR: ${{ runner.workspace }}/dotnet
-        with:
-          dotnet-version: '9.0'
       - name: auth
         run: |
           rm -rf ./AuthService/bin ./AuthService/obj
