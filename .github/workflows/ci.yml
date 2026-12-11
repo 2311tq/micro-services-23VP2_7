@@ -9,6 +9,9 @@ jobs:
     runs-on: self-hosted
     env:
       DOTNET_ROOT: /home/re165/.dotnet
+      SONAR_TOKEN_AUTH: ${{ secrets.SONAR_TOKEN_AUTH }}
+      SONAR_TOKEN_MONEY: ${{ secrets.SONAR_TOKEN_MONEY }}
+      SONAR_TOKEN_USER: ${{ secrets.SONAR_TOKEN_USER }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -17,10 +20,7 @@ jobs:
         run: echo "/home/re165/.dotnet:/home/re165/.dotnet/tools" >> "$GITHUB_PATH"
 
       - name: Debug secrets
-        run: |
-         echo "AUTH len: ${#SONAR_TOKEN_AUTH}"
-         env:
-          SONAR_TOKEN_AUTH: ${{ secrets.SONAR_TOKEN_AUTH }}
+        run: echo "AUTH len: ${#SONAR_TOKEN_AUTH}"
 
       - name: auth
         run: |
