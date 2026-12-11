@@ -24,18 +24,17 @@ jobs:
         run: |
           echo "AUTH len: ${#SONAR_TOKEN_AUTH}"
           echo "MONEY len: ${#SONAR_TOKEN_MONEY}"
-          echo "USER len: ${#SONAR_TOKEN_USER}"
-        
+          echo "USER len: ${#SONAR_TOKEN_USER}"        
 
-        - name: Check SonarQube authentication
-          run: |
-            echo "Checking SonarQube connection..."
-            curl -sS "$SONAR_HOST_URL/api/server/version"
+      - name: Check SonarQube authentication
+         run: |
+           echo "Checking SonarQube connection..."
+           curl -sS "$SONAR_HOST_URL/api/server/version"
 
-            echo ""
-            echo "Checking token..."
-            curl -sS -u "$SONAR_TOKEN_AUTH:" \
-            "$SONAR_HOST_URL/api/authentication/validate"
+           echo ""
+           echo "Checking token..."
+           curl -sS -u "$SONAR_TOKEN_AUTH:" \
+           "$SONAR_HOST_URL/api/authentication/validate"
       - name: auth
         run: |
           echo "HOST=[$SONAR_HOST_URL], TOKEN_LEN=${#SONAR_TOKEN_AUTH}"
