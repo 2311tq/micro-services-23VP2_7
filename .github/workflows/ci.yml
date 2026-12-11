@@ -1,0 +1,43 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [ master ]
+
+jobs:
+  sonar-and-deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Sonar + tests: auth
+        run: |
+          rm -rf ./AuthService/bin ./AuthService/obj
+          dotnet sonarscanner begin /k:auth_service \
+            /d:sonar.token=${{ secrets.SONAR_TOKEN_AUTH }} \
+            /d:sonar.host.url=http://127.0.0.1:9001
+          dotnet build ./AuthService --no-incremental
+          dotnet test ./AuthService --no-build
+          dotnet sonarscanner end /d:sonar.token=${{ secrets.SONAR_TOKEN_AUTH }}
+
+      - name: Sonar + tests: money
+        run: |
+          rm -rf ./Service/bin ./Service/obj
+          dotnet sonarscanner begin /k:money_service \
+            /d:sonar.token=${{ secrets.SONAR_TOKEN_MONEY }} \
+            /d:sonar.host.url=http://127.0.0.1:9001
+          dotnet build ./Service --no-incremental
+          dotnet test ./Service --no-build
+          dotnet sonarscanner end /d:sonar.token=${{ secrets.SONAR_TOKEN_MONEY }}
+
+      - name: Sonar + tests: user
+        run: |
+          rm -rf ./Service2/bin ./Service2/obj
+          dotnet sonarscanner begin /k:user_service \
+            /d:sonar.token=${{ secrets.SONAR_TOKEN_USER }} \
+            /d:sonar.host.url=http://127.0.0.1:9001
+          dotnet build ./Service2 --no-incremental
+          dotnet test ./Service2 --no-build
+          dotnet sonarscanner end /d:sonar.token=${{ secrets.SONAR_TOKEN_USER }}
