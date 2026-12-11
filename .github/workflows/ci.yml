@@ -37,25 +37,24 @@ jobs:
            "$SONAR_HOST_URL/api/authentication/validate"
       - name: auth
         run: |
-          echo "HOST=[$SONAR_HOST_URL], TOKEN_LEN=${#SONAR_TOKEN_AUTH}"
           rm -rf ./AuthService/bin ./AuthService/obj
-          dotnet sonarscanner begin /k:AuthService /d:sonar.token="$SONAR_TOKEN_AUTH" /d:sonar.host.url="http://127.0.0.1:9001"
+          dotnet sonarscanner begin /k:AuthService /d:sonar.login="$SONAR_TOKEN_AUTH" /d:sonar.host.url="$SONAR_HOST_URL"
           dotnet build ./AuthService --no-incremental
           dotnet test ./AuthService --no-build
-          dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN_AUTH"
+          dotnet sonarscanner end /d:sonar.login="$SONAR_TOKEN_AUTH"
 
       - name: money
         run: |
           rm -rf ./Service/bin ./Service/obj
-          dotnet sonarscanner begin /k:MoneyService /d:sonar.token=$SONAR_TOKEN_MONEY /d:sonar.host.url=$SONAR_HOST_URL
+          dotnet sonarscanner begin /k:MoneyService /d:sonar.login=$SONAR_TOKEN_MONEY /d:sonar.host.url=$SONAR_HOST_URL
           dotnet build ./Service --no-incremental
           dotnet test ./Service --no-build
-          dotnet sonarscanner end /d:sonar.token=$SONAR_TOKEN_MONEY /d:sonar.host.url=$SONAR_HOST_URL
+          dotnet sonarscanner end /d:sonar.login=$SONAR_TOKEN_MONEY /d:sonar.host.url=$SONAR_HOST_URL
 
       - name: user
         run: |
           rm -rf ./Service2/bin ./Service2/obj
-          dotnet sonarscanner begin /k:UserService /d:sonar.token=$SONAR_TOKEN_USER /d:sonar.host.url=$SONAR_HOST_URL
+          dotnet sonarscanner begin /k:UserService /d:sonar.login=$SONAR_TOKEN_USER /d:sonar.host.url=$SONAR_HOST_URL
           dotnet build ./Service2 --no-incremental
           dotnet test ./Service2 --no-build
-          dotnet sonarscanner end /d:sonar.token=$SONAR_TOKEN_USER /d:sonar.host.url=$SONAR_HOST_URL
+          dotnet sonarscanner end /d:sonar.login=$SONAR_TOKEN_USER /d:sonar.host.url=$SONAR_HOST_URL
