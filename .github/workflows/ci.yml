@@ -27,7 +27,7 @@ jobs:
           echo "USER len: ${#SONAR_TOKEN_USER}"        
 
       - name: Check SonarQube authentication
-         run: |
+        run: |
            echo "Checking SonarQube connection..."
            curl -sS "$SONAR_HOST_URL/api/server/version"
 
