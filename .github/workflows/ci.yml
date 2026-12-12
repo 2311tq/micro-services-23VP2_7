@@ -1,0 +1,60 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [ master ]
+
+jobs:
+  sonar:
+    runs-on: self-hosted
+    env:
+      DOTNET_ROOT: /home/re165/.dotnet
+      SONAR_TOKEN_AUTH: ${{ secrets.SONAR_TOKEN_AUTH }}
+      SONAR_TOKEN_MONEY: ${{ secrets.SONAR_TOKEN_MONEY }}
+      SONAR_TOKEN_USER: ${{ secrets.SONAR_TOKEN_USER }}
+      SONAR_HOST_URL: http://127.0.0.1:9001
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Add dotnet to PATH
+        run: echo "/home/re165/.dotnet:/home/re165/.dotnet/tools" >> "$GITHUB_PATH"
+
+      - name: Debug secrets
+        run: |
+          echo "AUTH len: ${#SONAR_TOKEN_AUTH}"
+          echo "MONEY len: ${#SONAR_TOKEN_MONEY}"
+          echo "USER len: ${#SONAR_TOKEN_USER}"        
+
+      - name: Check SonarQube authentication
+        run: |
+           echo "Checking SonarQube connection..."
+           curl -sS "$SONAR_HOST_URL/api/server/version"
+
+           echo ""
+           echo "Checking token..."
+           curl -sS -u "$SONAR_TOKEN_AUTH:" \
+           "$SONAR_HOST_URL/api/authentication/validate"
+      - name: auth
+        run: |
+          rm -rf ./AuthService/bin ./AuthService/obj
+          dotnet sonarscanner begin /k:AuthService /d:sonar.login="$SONAR_TOKEN_AUTH" /d:sonar.host.url="$SONAR_HOST_URL"
+          dotnet build ./AuthService --no-incremental
+          dotnet test ./AuthService --no-build
+          dotnet sonarscanner end /d:sonar.login="$SONAR_TOKEN_AUTH"
+
+      - name: money
+        run: |
+          rm -rf ./Service/bin ./Service/obj
+          dotnet sonarscanner begin /k:MoneyService /d:sonar.login=$SONAR_TOKEN_MONEY /d:sonar.host.url=$SONAR_HOST_URL
+          dotnet build ./Service --no-incremental
+          dotnet test ./Service --no-build
+          dotnet sonarscanner end /d:sonar.login=$SONAR_TOKEN_MONEY
+
+      - name: user
+        run: |
+          rm -rf ./Service2/bin ./Service2/obj
+          dotnet sonarscanner begin /k:UserService /d:sonar.login=$SONAR_TOKEN_USER /d:sonar.host.url=$SONAR_HOST_URL
+          dotnet build ./Service2 --no-incremental
+          dotnet test ./Service2 --no-build
+          dotnet sonarscanner end /d:sonar.login=$SONAR_TOKEN_USER
